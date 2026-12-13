@@ -1,0 +1,162 @@
+{
+  "policy": "grounding-v1",
+  "split": "validation",
+  "fixture_sha256": "868bad63d276b01d99fc6c6b5d7f2fb9020de393ec4156a6699e4180e8354e32",
+  "selection": "Lowest grid threshold with zero false admits and at least one true admit",
+  "metrics": {
+    "relevance": {
+      "selected_threshold": 0.5,
+      "cases": [
+        {
+          "id": "snapshot-overlap",
+          "positive": true,
+          "score": 0.8
+        },
+        {
+          "id": "settings-paraphrase",
+          "positive": true,
+          "score": 0.5
+        },
+        {
+          "id": "routing-match",
+          "positive": true,
+          "score": 1.0
+        },
+        {
+          "id": "worker-topic-only",
+          "positive": false,
+          "score": 0.25
+        },
+        {
+          "id": "controller-intent-mismatch",
+          "positive": false,
+          "score": 0.4
+        },
+        {
+          "id": "unrelated-transport",
+          "positive": false,
+          "score": 0.0
+        }
+      ],
+      "sweep": [
+        {
+          "threshold": 0.25,
+          "true_admits": 3,
+          "false_admits": 2
+        },
+        {
+          "threshold": 0.4,
+          "true_admits": 3,
+          "false_admits": 1
+        },
+        {
+          "threshold": 0.5,
+          "true_admits": 3,
+          "false_admits": 0
+        },
+        {
+          "threshold": 0.6,
+          "true_admits": 2,
+          "false_admits": 0
+        },
+        {
+          "threshold": 0.67,
+          "true_admits": 2,
+          "false_admits": 0
+        },
+        {
+          "threshold": 0.75,
+          "true_admits": 2,
+          "false_admits": 0
+        },
+        {
+          "threshold": 0.8,
+          "true_admits": 2,
+          "false_admits": 0
+        },
+        {
+          "threshold": 1.0,
+          "true_admits": 1,
+          "false_admits": 0
+        }
+      ]
+    },
+    "support": {
+      "selected_threshold": 0.67,
+      "cases": [
+        {
+          "id": "dns-paraphrase",
+          "positive": true,
+          "score": 0.75
+        },
+        {
+          "id": "scheduler-verb-change",
+          "positive": true,
+          "score": 0.8
+        },
+        {
+          "id": "exact-transport",
+          "positive": true,
+          "score": 1.0
+        },
+        {
+          "id": "checkpoint-wrong-verb",
+          "positive": false,
+          "score": 0.6666666666666666
+        },
+        {
+          "id": "queue-topic-only",
+          "positive": false,
+          "score": 0.5
+        },
+        {
+          "id": "wrong-numeric-default",
+          "positive": false,
+          "score": 0.0
+        }
+      ],
+      "sweep": [
+        {
+          "threshold": 0.25,
+          "true_admits": 3,
+          "false_admits": 2
+        },
+        {
+          "threshold": 0.4,
+          "true_admits": 3,
+          "false_admits": 2
+        },
+        {
+          "threshold": 0.5,
+          "true_admits": 3,
+          "false_admits": 2
+        },
+        {
+          "threshold": 0.6,
+          "true_admits": 3,
+          "false_admits": 1
+        },
+        {
+          "threshold": 0.67,
+          "true_admits": 3,
+          "false_admits": 0
+        },
+        {
+          "threshold": 0.75,
+          "true_admits": 3,
+          "false_admits": 0
+        },
+        {
+          "threshold": 0.8,
+          "true_admits": 2,
+          "false_admits": 0
+        },
+        {
+          "threshold": 1.0,
+          "true_admits": 1,
+          "false_admits": 0
+        }
+      ]
+    }
+  }
+}

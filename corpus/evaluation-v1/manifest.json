@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "version": "technical-qa-v1",
+  "source_manifest": "../sources.json",
+  "source_manifest_sha256": "8b0ff0be441e0f254916080555eb0524a116e74ffd85b9e1faeba91ccfcf9aa2",
+  "splits": {
+    "development": {
+      "file": "development.jsonl",
+      "sha256": "e1bdef1e010e21868e626c8305b69fd93cae16bcf17e7fb44e5e144348f9f725"
+    },
+    "validation": {
+      "file": "validation.jsonl",
+      "sha256": "ca4214571d3e9ea73e8787c50b279277030782144f681253478e336ad5293b39"
+    },
+    "test": {
+      "file": "test.jsonl",
+      "sha256": "212ea5add4d6e37dc6c5d53ca0e88900660463fca6902e9cef5720f9203747dc"
+    }
+  }
+}

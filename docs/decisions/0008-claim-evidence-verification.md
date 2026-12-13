@@ -1,0 +1,13 @@
+# 0008 Verify document claims against fitted evidence
+
+**Status** Accepted for M8 on 14 December 2026.
+
+Use the opt-in `--verify-evidence` graph path. Preserve the single-pass and unguarded agent variants as experimental controls. The guarded generator returns up to six factual claims with citation IDs and no separate free-text answer field. The graph resolves those IDs to the same excerpts and offsets used in the generator prompt and assembles the user-visible answer from verified claims. For multipart queries, each clause needs relevant cited evidence. An adaptive bridge uses its evidence-derived follow-up for the second clause.
+
+The local relevance score is the fraction of distinct content terms in the question clause that appear in an excerpt. The graph takes the best excerpt for each clause, then uses the least-covered clause as the gate. The local claim support score uses the same term fraction with the claim as the denominator. It finds the best sentence in each declared citation, requiring its numeric and quoted literals to occur there. A deliberate citation to an irrelevant source therefore fails even when another citation supports the claim. Both scores are lexical ratios.
+
+On the authored validation split, choose the lowest candidate threshold with zero false admissions and at least one true admission for each metric. The resulting frozen thresholds are 0.50 for relevance and 0.67 for claim support. The score fixture is separate from the smoke and diagnostic examples. The grid, per-example scores, counts and fixture digest are preserved in the calibration report. [Calibration report](../../report/m8-grounding-calibration.json).
+
+Use exact normalized sentence forms to catch simple numerical and polarity disagreements across fitted evidence, including uncited passages. Ask the configured provider in a second structured call for one verdict per claim and an answer-completeness decision. This call receives the same fitted excerpts as generation plus the draft claims. The graph rejects malformed, incomplete, unsupported or conflicting responses and applies existing request budgets to both calls. A version filter can resolve disagreements by restricting the fitted corpus.
+
+These checks trade coverage for inspectability. The sentence-form check misses some semantic disagreements, and lexical support can accept the same words in the wrong order. A diagnostic fixture confirmed that a judge approving such a reversal can let the wrong claim through. Independent judge evaluation and accuracy measurements on held-out examples remain necessary. [ALCE citation evaluation](https://aclanthology.org/2023.emnlp-main.398/).

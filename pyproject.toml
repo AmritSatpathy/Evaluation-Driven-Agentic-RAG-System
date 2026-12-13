@@ -1,0 +1,39 @@
+[project]
+name = "evaluation-driven-agentic-rag-system"
+version = "0.1.0"
+description = "Experimental agentic retrieval-augmented generation over technical documentation"
+readme = "README.md"
+authors = [
+    { name = "AmritSatpathy", email = "satpathy.amrit@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4>=4.13,<5",
+    "markdown-it-py>=4,<5",
+    "pypdf>=6,<8",
+]
+
+[project.scripts]
+evaluation-driven-agentic-rag-system = "evaluation_driven_agentic_rag_system:main"
+rag = "evaluation_driven_agentic_rag_system.cli:main"
+
+[project.optional-dependencies]
+dense = ["fastembed>=0.8,<1", "qdrant-client>=1.20,<2"]
+rag = ["evaluation-driven-agentic-rag-system[dense]", "httpx>=0.28,<1"]
+agent = ["evaluation-driven-agentic-rag-system[rag]", "langgraph>=1.3,<1.4", "langsmith>=0.16,<1"]
+tools = ["mcp>=2.3,<2.4", "pydantic>=2.11,<3"]
+eval = ["evaluation-driven-agentic-rag-system[agent]", "ragas>=0.4.4,<0.5", "openai>=2,<3"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.12,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: exercises a real local service or model artifact"]
+
+[tool.ruff]
+target-version = "py311"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"

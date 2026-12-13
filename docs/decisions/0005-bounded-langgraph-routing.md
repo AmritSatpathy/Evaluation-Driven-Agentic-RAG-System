@@ -1,0 +1,15 @@
+# 0005 Use bounded LangGraph routing and shared QA stages
+
+**Status** Accepted for M5 on 13 December 2026.
+
+Compile a typed LangGraph `StateGraph` with explicit edges for validation, classification, route selection, retrieval, reranking, evidence presence, context construction, generation, citation verification, output validation and abstention. All three routing modes reuse the same Qdrant retriever, optional MiniLM reranker, prompt builder, provider adapters and citation resolver. LangGraph receives per-request configuration, stage timings and counters through its runtime context. The application reserves the final graph step for termination and sets a native recursion limit as a backstop. Local invocations disable LangSmith tracing. [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api).
+
+Fixed mode uses the operator’s configured retrieval strategy. Deterministic mode maps exact identifiers to BM25, conceptual questions to dense retrieval, comparisons to hybrid with optional reranking, and general technical questions to hybrid. Model mode sends the query and a schema with the same route vocabulary. Application validation rejects invalid, unknown and unavailable decisions and falls back to the deterministic route when budget remains. Ambiguous, unsupported and tools-required classes can terminate before model or retrieval calls. The graph treats a nonempty evidence list as a signal to proceed. Relevance thresholds and semantic claim verification require separate evaluation.
+
+An empty BM25 or dense result can trigger one hybrid attempt in adaptive modes. Fixed mode provides a single-attempt control. The retrieval budget counts logical calls to the retriever. A hybrid call can include two Qdrant queries. The model call budget counts both classification and answer requests. Each graph-managed HTTP call uses a timeout clipped to remaining time and a single attempt. The single-pass CLI keeps its existing retry behavior.
+
+Bound input using UTF-8 prompt bytes plus a 64-unit allowance for chat framing. Record the amount charged and provider-reported token usage separately. The framing allowance is a conservative application estimate for typical byte-based tokenizers. A provider-specific template or tokenizer can exceed the estimate. Reported overages cause abstention, including providers that return more output tokens than requested. Output uses the configured token cap on each request and reserves that cap against the run’s total budget.
+
+A monotonic deadline caps waiting for an adapter. Pending work is cancelled when possible. Running synchronous calls can finish on the single worker after the graph has returned, and a CLI process may wait for worker shutdown. HTTP chat calls separately receive the remaining-time cap. This limits follow-on work while retaining the verified synchronous M4 adapters.
+
+The CLI supports a fixed-route control and makes the initial routing decision, actual retrieval routes, stage path, deadline, and usage visible. M6 owns query rewriting, decomposition and multi-hop retrieval. M7 owns tool execution. M8 owns relevance thresholds and deeper output checks.

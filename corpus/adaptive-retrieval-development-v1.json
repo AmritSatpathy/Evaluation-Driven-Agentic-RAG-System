@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "split": "development",
+  "cases": [
+    {
+      "id": "deployment-to-service-selector",
+      "query": "Which Kubernetes Deployment field tells its ReplicaSet which Pods to manage? Then what happens when a Kubernetes Service has no such field?",
+      "supports": [
+        {"source": "kubernetes-deployments.md", "anchor": ".spec.selector` field defines how the created ReplicaSet finds which Pods to manage"},
+        {"source": "kubernetes-services.md", "anchor": "EndpointSlice objects are not created automatically"}
+      ]
+    },
+    {
+      "id": "fastapi-schema-and-filter",
+      "query": "How do FastAPI dependencies affect the generated OpenAPI schema, and what does response_model filter from the output?",
+      "supports": [
+        {"source": "fastapi-dependencies.md", "anchor": "All the request declarations, validations and requirements of your dependencies"},
+        {"source": "fastapi-response.md", "anchor": "limit and filter** the output data"}
+      ]
+    },
+    {
+      "id": "postgres-snapshot-and-btree",
+      "query": "Why can successive SELECT statements see different data in Read Committed, and when is a multicolumn B-tree index most efficient?",
+      "supports": [
+        {"source": "postgresql-isolation.html", "anchor": "two successive SELECT commands can see different data"},
+        {"source": "postgresql-indexes.html", "anchor": "constraints on the leading (leftmost) columns"}
+      ]
+    },
+    {
+      "id": "kube-rollback-and-nodeport",
+      "query": "Which part of a Kubernetes Deployment rolls back to an earlier revision, and how does a Kubernetes Service expose a NodePort?",
+      "supports": [
+        {"source": "kubernetes-deployments.md", "anchor": "only the Deployment's Pod template part is rolled back"},
+        {"source": "kubernetes-services.md", "anchor": "Exposes the Service on each Node's IP at a static port"}
+      ]
+    },
+    {
+      "id": "postgres-retry",
+      "query": "How should an application recover from a PostgreSQL serialization failure?",
+      "supports": [
+        {"source": "postgresql-isolation.html", "anchor": "retry the whole transaction from the beginning"}
+      ]
+    },
+    {
+      "id": "k8s-surge",
+      "query": "How many extra Pods can K8s create during a rolling update with maxSurge?",
+      "supports": [
+        {"source": "kubernetes-deployments.md", "anchor": "replicas + maxSurge"}
+      ]
+    }
+  ]
+}

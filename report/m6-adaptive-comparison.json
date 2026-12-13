@@ -1,0 +1,184 @@
+{
+  "environment": {
+    "python": "3.11.18",
+    "qdrant": "1.20.3",
+    "embedding_model": "BGE-small v1.5",
+    "device": "CPU",
+    "corpus_chunks": 206,
+    "uv_lock_sha256": "a6a35da4792eb9e3ca02fc5777605bf81dcb528afbe39f9696999fa2dd698cd5"
+  },
+  "corpus_fingerprint": "61212f07e7a3c0b6184163198e8b8e0cbf2471e7964ffd79385552e356b99962",
+  "case_sha256": "48e23852dc43caa0d5c718526f12e05142128b8f72cce88a175dc225dee3401e",
+  "seed": 42,
+  "repeats": 3,
+  "queries": 6,
+  "baseline_config": {
+    "mode": "hybrid",
+    "retrieval": {
+      "limit": 12,
+      "candidate_limit": 40,
+      "group_by_document": false,
+      "exact": true,
+      "hnsw_ef": 64,
+      "bm25": {
+        "k1": 1.2,
+        "b": 0.75
+      },
+      "rrf_k": 60,
+      "bm25_weight": 1.0,
+      "dense_weight": 1.0
+    },
+    "max_context_chunks": 2,
+    "max_prompt_bytes": 7000,
+    "generation": {
+      "temperature": 0.0,
+      "max_output_tokens": 192,
+      "context_window": 4096,
+      "seed": 42
+    }
+  },
+  "retrieval_limits": {
+    "max_steps": 16,
+    "max_retrieval_calls": 3,
+    "max_model_calls": 0,
+    "max_input_tokens": 8192,
+    "max_output_tokens": 256,
+    "max_duration_seconds": 30.0
+  },
+  "fixed": {
+    "full_coverage_rate": 0.0,
+    "mean_part_recall": 0.3333333333333333,
+    "mean_retrieval_calls": 1.0,
+    "graph_latency": {
+      "mean_ms": 44.031990886853436,
+      "p50_ms": 43.502759999682894,
+      "p95_ms": 175.1841709992732,
+      "p99_ms": 175.1841709992732
+    },
+    "cases": {
+      "k8s-surge": {
+        "supported_parts": 0,
+        "required_parts": 1,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "4b1bb752-e1fb-5199-bc86-527ddcae7577",
+          "ce1e3a2b-b3b9-59b7-8499-acb11d38e833"
+        ]
+      },
+      "deployment-to-service-selector": {
+        "supported_parts": 1,
+        "required_parts": 2,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "7eda221c-50ce-5cf7-b80c-a3842a651d56",
+          "2ad234ea-b689-50ad-9c70-45a5060e0cca"
+        ]
+      },
+      "postgres-retry": {
+        "supported_parts": 0,
+        "required_parts": 1,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "905cdcae-8e11-5932-a207-804f62c36d1e",
+          "a77a2d7e-7bd3-56c6-bed4-e39fc9e02a02"
+        ]
+      },
+      "postgres-snapshot-and-btree": {
+        "supported_parts": 1,
+        "required_parts": 2,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "8f0fac09-9fc9-5a6b-9d39-23bb633d7087",
+          "bf863716-4522-5a00-a4b4-ed78f8634d4d"
+        ]
+      },
+      "fastapi-schema-and-filter": {
+        "supported_parts": 1,
+        "required_parts": 2,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "95aece33-81b9-500a-9a8f-461d61b75858",
+          "7fa8a72a-5e4d-596e-8250-6329f5491b55"
+        ]
+      },
+      "kube-rollback-and-nodeport": {
+        "supported_parts": 1,
+        "required_parts": 2,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "afe9d062-4ceb-5751-aa69-53bdac28bef1",
+          "7dce8f61-d690-5f05-8f83-fc686029604f"
+        ]
+      }
+    }
+  },
+  "adaptive": {
+    "full_coverage_rate": 0.0,
+    "mean_part_recall": 0.25,
+    "mean_retrieval_calls": 1.1666666666666667,
+    "graph_latency": {
+      "mean_ms": 46.98397738926966,
+      "p50_ms": 45.863013499911176,
+      "p95_ms": 109.39340200275183,
+      "p99_ms": 109.39340200275183
+    },
+    "cases": {
+      "k8s-surge": {
+        "supported_parts": 0,
+        "required_parts": 1,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "4b1bb752-e1fb-5199-bc86-527ddcae7577",
+          "ce1e3a2b-b3b9-59b7-8499-acb11d38e833"
+        ]
+      },
+      "deployment-to-service-selector": {
+        "supported_parts": 1,
+        "required_parts": 2,
+        "retrieval_calls": 2,
+        "context_chunk_ids": [
+          "2ad234ea-b689-50ad-9c70-45a5060e0cca",
+          "e55b20b1-d39a-5a27-a335-776969e15604"
+        ]
+      },
+      "postgres-retry": {
+        "supported_parts": 0,
+        "required_parts": 1,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "905cdcae-8e11-5932-a207-804f62c36d1e",
+          "a77a2d7e-7bd3-56c6-bed4-e39fc9e02a02"
+        ]
+      },
+      "postgres-snapshot-and-btree": {
+        "supported_parts": 0,
+        "required_parts": 2,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "8f0fac09-9fc9-5a6b-9d39-23bb633d7087",
+          "81666690-cd77-57b3-bd76-bfffc2e9ec16"
+        ]
+      },
+      "fastapi-schema-and-filter": {
+        "supported_parts": 1,
+        "required_parts": 2,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "95aece33-81b9-500a-9a8f-461d61b75858",
+          "7fa8a72a-5e4d-596e-8250-6329f5491b55"
+        ]
+      },
+      "kube-rollback-and-nodeport": {
+        "supported_parts": 1,
+        "required_parts": 2,
+        "retrieval_calls": 1,
+        "context_chunk_ids": [
+          "afe9d062-4ceb-5751-aa69-53bdac28bef1",
+          "7dce8f61-d690-5f05-8f83-fc686029604f"
+        ]
+      }
+    }
+  },
+  "recovered_cases": [],
+  "lost_cases": []
+}

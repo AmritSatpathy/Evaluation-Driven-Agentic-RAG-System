@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "split": "development",
+  "corpus": "m1-v1",
+  "cases": [
+    {"id": "fastapi-filter", "query": "How can a FastAPI response model suppress private fields from its output?", "relevant_sources": ["fastapi-response.md"]},
+    {"id": "fastapi-parameter", "query": "Where do you declare response_model if a path operation returns a plain dictionary?", "relevant_sources": ["fastapi-response.md"]},
+    {"id": "fastapi-injection", "query": "How can multiple FastAPI endpoints reuse the logic that provides their input parameters?", "relevant_sources": ["fastapi-dependencies.md"]},
+    {"id": "fastapi-depends", "query": "What does Depends tell FastAPI to call before the path operation?", "relevant_sources": ["fastapi-dependencies.md"]},
+    {"id": "postgres-snapshots", "query": "Why might two SELECT statements in one transaction see different committed data?", "relevant_sources": ["postgresql-isolation.html"]},
+    {"id": "postgres-retry", "query": "When should PostgreSQL retry the whole transaction after a serialization failure?", "relevant_sources": ["postgresql-isolation.html"]},
+    {"id": "postgres-leading", "query": "How do leading equality conditions affect a multicolumn B-tree index scan?", "relevant_sources": ["postgresql-indexes.html"]},
+    {"id": "postgres-brin", "query": "Does the usefulness of a multicolumn BRIN depend on which indexed column appears in the condition?", "relevant_sources": ["postgresql-indexes.html"]},
+    {"id": "kube-rollback", "query": "How do I undo a change to an application's pod template in Kubernetes?", "relevant_sources": ["kubernetes-deployments.md"]},
+    {"id": "kube-surge", "query": "How does maxSurge affect the number of pods during a rolling update?", "relevant_sources": ["kubernetes-deployments.md"]},
+    {"id": "kube-backends", "query": "How does a stable Kubernetes network endpoint keep track of changing backend Pods?", "relevant_sources": ["kubernetes-services.md"]},
+    {"id": "kube-nodeport", "query": "When does a Kubernetes Service listen on each node's IP address rather than only a cluster IP?", "relevant_sources": ["kubernetes-services.md"]},
+    {"id": "fastapi-openapi", "query": "How do FastAPI dependencies and response models each contribute to the generated OpenAPI schema?", "relevant_sources": ["fastapi-dependencies.md", "fastapi-response.md"]},
+    {"id": "postgres-concurrency-index", "query": "In PostgreSQL, what determines which snapshot a SELECT sees and which part of a multicolumn B-tree it can scan?", "relevant_sources": ["postgresql-isolation.html", "postgresql-indexes.html"]},
+    {"id": "kube-rollout-routing", "query": "During a Kubernetes rollout, which object replaces Pods and which object exposes them through a stable endpoint?", "relevant_sources": ["kubernetes-deployments.md", "kubernetes-services.md"]}
+  ]
+}

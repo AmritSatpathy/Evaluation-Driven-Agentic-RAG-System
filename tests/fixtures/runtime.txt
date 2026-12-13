@@ -1,0 +1,4 @@
+Quartz runtime configuration
+
+Set QUARTZ_WORKERS to a positive integer.
+The offline fixture uses two workers.

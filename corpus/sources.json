@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "corpus_version": "m1-v1",
+  "documents": [
+    {
+      "filename": "fastapi-response.md",
+      "source": "https://raw.githubusercontent.com/fastapi/fastapi/0.115.12/docs/en/docs/tutorial/response-model.md",
+      "version": "0.115.12",
+      "format": "markdown",
+      "title": "Response Model - Return Type",
+      "domain": "fastapi",
+      "license_url": "https://raw.githubusercontent.com/fastapi/fastapi/0.115.12/LICENSE",
+      "expected_sha256": "777a733cad2a94bc6202157a37615fedc39d9811a44751cb566cbb051d017058"
+    },
+    {
+      "filename": "fastapi-dependencies.md",
+      "source": "https://raw.githubusercontent.com/fastapi/fastapi/0.115.12/docs/en/docs/tutorial/dependencies/index.md",
+      "version": "0.115.12",
+      "format": "markdown",
+      "title": "Dependencies",
+      "domain": "fastapi",
+      "license_url": "https://raw.githubusercontent.com/fastapi/fastapi/0.115.12/LICENSE",
+      "expected_sha256": "b80917a2c384e27c67c0b23b5a3144ecd281cb97ce8bf5da2e40d0257a2932be"
+    },
+    {
+      "filename": "postgresql-isolation.html",
+      "source": "https://www.postgresql.org/docs/17/transaction-iso.html",
+      "version": "17",
+      "format": "html",
+      "title": "Transaction Isolation",
+      "domain": "postgresql",
+      "license_url": "https://www.postgresql.org/about/licence/",
+      "expected_normalized_sha256": "2dce4f5587e77ed69e714bc2455bb628f9aca4aafde9f61705055bd5820a627a"
+    },
+    {
+      "filename": "postgresql-indexes.html",
+      "source": "https://www.postgresql.org/docs/17/indexes-multicolumn.html",
+      "version": "17",
+      "format": "html",
+      "title": "Multicolumn Indexes",
+      "domain": "postgresql",
+      "license_url": "https://www.postgresql.org/about/licence/",
+      "expected_normalized_sha256": "0d3f4c6c7ebf8ed186baada200b9f50bf85d03594a7c81102b336c1ad92bd15f"
+    },
+    {
+      "filename": "kubernetes-deployments.md",
+      "source": "https://raw.githubusercontent.com/kubernetes/website/47132eb5367cfdcba0a3b33a0b3ffc81185bd7e8/content/en/docs/concepts/workloads/controllers/deployment.md",
+      "version": "1.34",
+      "format": "markdown",
+      "title": "Deployments",
+      "domain": "kubernetes",
+      "license_url": "https://raw.githubusercontent.com/kubernetes/website/47132eb5367cfdcba0a3b33a0b3ffc81185bd7e8/LICENSE",
+      "expected_sha256": "36e78c3425e4adcf55d9af4c01782e84ae2e46517c7262c2863fcb84d88cddc2"
+    },
+    {
+      "filename": "kubernetes-services.md",
+      "source": "https://raw.githubusercontent.com/kubernetes/website/47132eb5367cfdcba0a3b33a0b3ffc81185bd7e8/content/en/docs/concepts/services-networking/service.md",
+      "version": "1.34",
+      "format": "markdown",
+      "title": "Service",
+      "domain": "kubernetes",
+      "license_url": "https://raw.githubusercontent.com/kubernetes/website/47132eb5367cfdcba0a3b33a0b3ffc81185bd7e8/LICENSE",
+      "expected_sha256": "19b1245ec2e1839d5325aa220fb5507e1618f729c4d1f61e2b56756b505b6f5a"
+    }
+  ]
+}

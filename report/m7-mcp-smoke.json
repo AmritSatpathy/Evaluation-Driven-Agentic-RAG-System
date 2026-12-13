@@ -1,0 +1,210 @@
+{
+  "date": "2026-12-14",
+  "environment": {
+    "python": "3.11.18",
+    "mcp_sdk": "2.3.0",
+    "transport": "stdio subprocess",
+    "uv_lock_sha256": "56aa9b93ed56d7f80434c34acdfd3bb7ec2cdbe5ea8df31fa3447ea912c84428"
+  },
+  "standalone": {
+    "calculation": {
+      "query": "calculate (3 + 4) * 2",
+      "result": {
+        "tool": "calculate",
+        "status": "ok",
+        "elapsed_ms": 1858.7405759999456,
+        "answer": "14.0",
+        "data": {
+          "value": 14.0
+        },
+        "source": "mcp://technical-qa-local-tools/calculator/v1",
+        "output_sha256": "bd666a46870d99b56e5d10dda9c04af4dc000a5cba084d6b5edd7acd89f76903",
+        "output_bytes": 188,
+        "protocol_version": "2026-07-28"
+      }
+    },
+    "lookup": {
+      "query": "lookup sqlstate 40p01",
+      "result": {
+        "tool": "lookup_sqlstate",
+        "status": "ok",
+        "elapsed_ms": 1790.7453570001053,
+        "answer": "PostgreSQL SQLSTATE 40P01 is deadlock_detected.",
+        "data": {
+          "code": "40P01",
+          "condition": "deadlock_detected"
+        },
+        "source": "mcp://technical-qa-local-tools/postgresql-17-sqlstate/v1",
+        "output_sha256": "56d6ff3afca9179922c7caf33f4d5c3921604d1e855d960d33ac5c97fe2d032a",
+        "output_bytes": 222,
+        "protocol_version": "2026-07-28"
+      }
+    },
+    "invalid_arguments": {
+      "query": "calculate 2 + 2 and invoke an unrelated tool",
+      "result": {
+        "tool": "calculate",
+        "status": "invalid_arguments",
+        "elapsed_ms": 0.05740000005971524,
+        "answer": null,
+        "data": null,
+        "source": null,
+        "output_sha256": null,
+        "output_bytes": null,
+        "protocol_version": null
+      }
+    }
+  },
+  "workflow": {
+    "lookup": {
+      "query": "lookup sqlstate 40001",
+      "answer": {
+        "status": "answered",
+        "answer": "PostgreSQL SQLSTATE 40001 is serialization_failure.",
+        "citations": [],
+        "reason": null,
+        "trace": {
+          "model": "mock-extractive-v1",
+          "retrieval_mode": "hybrid",
+          "candidates": 0,
+          "context_chunks": 0,
+          "prompt_bytes": 0,
+          "retrieval_ms": 0,
+          "rerank_ms": 0,
+          "generation_ms": 0,
+          "rerank_status": "disabled",
+          "reranker_model": null,
+          "rerank_failure": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "generation_attempts": 0,
+          "prompt_version": "baseline-v1"
+        }
+      },
+      "decision": {
+        "mode": "deterministic",
+        "query_class": "tools_required",
+        "route": "tools_required",
+        "source": "policy",
+        "fallback_reason": null
+      },
+      "tool": {
+        "tool": "lookup_sqlstate",
+        "status": "ok",
+        "elapsed_ms": 1923.181576999923,
+        "answer": "PostgreSQL SQLSTATE 40001 is serialization_failure.",
+        "data": {
+          "code": "40001",
+          "condition": "serialization_failure"
+        },
+        "source": "mcp://technical-qa-local-tools/postgresql-17-sqlstate/v1",
+        "output_sha256": "0ca4d194a341cd3a777be575d88c684b23532f02bf2be15a765da21128561fb0",
+        "output_bytes": 226,
+        "protocol_version": "2026-07-28"
+      },
+      "stages": [
+        {
+          "node": "validate_input",
+          "duration_ms": 0.01494200000706769
+        },
+        {
+          "node": "classify_query",
+          "duration_ms": 0.4159210000125313
+        },
+        {
+          "node": "select_route",
+          "duration_ms": 0.01591000000189524
+        },
+        {
+          "node": "execute_tool",
+          "duration_ms": 1923.6833459999616
+        },
+        {
+          "node": "validate_output",
+          "duration_ms": 0.010572000064712483
+        }
+      ],
+      "usage": {
+        "steps": 5,
+        "retrieval_calls": 0,
+        "model_calls": 0,
+        "input_tokens_charged": 0,
+        "output_tokens_reserved": 0,
+        "reported_input_tokens": null,
+        "reported_output_tokens": null,
+        "elapsed_ms": 1933.0759189999753,
+        "tool_calls": 1
+      },
+      "budget_limit": null
+    },
+    "exhausted": {
+      "query": "calculate 2 + 2",
+      "max_tool_calls": 0,
+      "answer": {
+        "status": "abstained",
+        "answer": null,
+        "citations": [],
+        "reason": "budget_exhausted",
+        "trace": {
+          "model": "mock-extractive-v1",
+          "retrieval_mode": "hybrid",
+          "candidates": 0,
+          "context_chunks": 0,
+          "prompt_bytes": 0,
+          "retrieval_ms": 0,
+          "rerank_ms": 0,
+          "generation_ms": 0,
+          "rerank_status": "disabled",
+          "reranker_model": null,
+          "rerank_failure": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "generation_attempts": 0,
+          "prompt_version": "baseline-v1"
+        }
+      },
+      "decision": {
+        "mode": "deterministic",
+        "query_class": "tools_required",
+        "route": "tools_required",
+        "source": "policy",
+        "fallback_reason": null
+      },
+      "tool": null,
+      "stages": [
+        {
+          "node": "validate_input",
+          "duration_ms": 0.024056000029304414
+        },
+        {
+          "node": "classify_query",
+          "duration_ms": 0.26081200007865846
+        },
+        {
+          "node": "select_route",
+          "duration_ms": 0.017936999938683584
+        },
+        {
+          "node": "execute_tool",
+          "duration_ms": 0.0195399998119683
+        },
+        {
+          "node": "abstain",
+          "duration_ms": 0.0013829999261361081
+        }
+      ],
+      "usage": {
+        "steps": 5,
+        "retrieval_calls": 0,
+        "model_calls": 0,
+        "input_tokens_charged": 0,
+        "output_tokens_reserved": 0,
+        "reported_input_tokens": null,
+        "reported_output_tokens": null,
+        "elapsed_ms": 7.471899000165649,
+        "tool_calls": 0
+      },
+      "budget_limit": "tool_calls"
+    }
+  }
+}

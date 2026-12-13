@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "split": "validation",
+  "cases": [
+    {"id": "snapshot-overlap", "metric": "relevance", "text": "Which isolation snapshot does Read Committed choose?", "evidence": "Read Committed isolation takes a statement snapshot.", "positive": true},
+    {"id": "settings-paraphrase", "metric": "relevance", "text": "When can a worker reload its process configuration?", "evidence": "Workers reload settings after a restart.", "positive": true},
+    {"id": "routing-match", "metric": "relevance", "text": "How does the gateway route HTTP traffic?", "evidence": "The gateway routes HTTP traffic by hostname.", "positive": true},
+    {"id": "worker-topic-only", "metric": "relevance", "text": "How can a worker flush its cache asynchronously?", "evidence": "Worker processes support graceful shutdown.", "positive": false},
+    {"id": "controller-intent-mismatch", "metric": "relevance", "text": "Which controller updates replicas during failover?", "evidence": "This controller scales replicas in response to load.", "positive": false},
+    {"id": "unrelated-transport", "metric": "relevance", "text": "Which protocol negotiates encryption keys?", "evidence": "The database processes snapshot checkpoints.", "positive": false},
+    {"id": "dns-paraphrase", "metric": "support", "text": "Client caches DNS results.", "evidence": "Client caches DNS responses.", "positive": true},
+    {"id": "scheduler-verb-change", "metric": "support", "text": "The scheduler prioritizes latency sensitive workloads.", "evidence": "The scheduler gives priority to latency sensitive workloads.", "positive": true},
+    {"id": "exact-transport", "metric": "support", "text": "The gateway validates the TLS certificate.", "evidence": "The gateway validates the TLS certificate.", "positive": true},
+    {"id": "checkpoint-wrong-verb", "metric": "support", "text": "Workers persist checkpoints.", "evidence": "Workers publish checkpoints.", "positive": false},
+    {"id": "queue-topic-only", "metric": "support", "text": "Workers encrypt message queues.", "evidence": "The worker schedules message processing.", "positive": false},
+    {"id": "wrong-numeric-default", "metric": "support", "text": "The default worker pool size is 12.", "evidence": "The default worker pool size is 8.", "positive": false}
+  ]
+}

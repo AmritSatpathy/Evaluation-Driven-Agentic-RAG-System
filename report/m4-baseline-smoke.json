@@ -1,0 +1,78 @@
+{
+  "provider": "llama.cpp b8500 CPU (OpenAI-compatible HTTP)",
+  "model": "Qwen2.5 0.5B Instruct",
+  "model_sha256": "c5396e06af294bd101b30dce59131a76d2b773e76950acc870eda801d3ab0515",
+  "question": "What data does a SELECT see under PostgreSQL Read Committed isolation?",
+  "generation": {
+    "max_output_tokens": 192,
+    "context_window": 4096,
+    "temperature": 0,
+    "seed": 42
+  },
+  "observations": [
+    {
+      "context_limit": 1,
+      "status": "answered",
+      "reason": null,
+      "trace": {
+        "model": "qwen-local",
+        "retrieval_mode": "hybrid",
+        "candidates": 12,
+        "context_chunks": 1,
+        "prompt_bytes": 1554,
+        "retrieval_ms": 741.421540005831,
+        "rerank_ms": 1508.4504719998222,
+        "generation_ms": 5298.762443002488,
+        "rerank_status": "applied",
+        "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2@a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+        "rerank_failure": null,
+        "input_tokens": 341,
+        "output_tokens": 77,
+        "generation_attempts": 1,
+        "prompt_version": "baseline-v1"
+      },
+      "answer_sha256": "1c004362aa4d2656a8c3c9a507285314b26ca4db35d4f7a18429a2f2a0948e8b",
+      "review_summary": "For a plain SELECT, the snapshot is taken at statement start and excludes commits made by other transactions during the query.",
+      "citations": [
+        {
+          "citation_id": "S1",
+          "chunk_id": "bf863716-4522-5a00-a4b4-ed78f8634d4d",
+          "document_id": "0f9e6f55-4c3e-5548-b841-0320aee25396",
+          "source": "https://www.postgresql.org/docs/17/transaction-iso.html",
+          "title": "Transaction Isolation",
+          "version": "17",
+          "heading": "13.2.1. Read Committed Isolation Level #",
+          "page": null,
+          "char_start": 3455,
+          "char_end": 4288,
+          "retrieval_rank": 1,
+          "retrieval_score": 0.03278688524590164,
+          "rerank_score": 8.574892044067383,
+          "excerpt_sha256": "7bb1a756d310f6060cdb990b66196985dd95816b49ddbdf7eed51758e840ff93"
+        }
+      ]
+    },
+    {
+      "context_limit": 2,
+      "status": "abstained",
+      "reason": "invalid_model_output",
+      "trace": {
+        "model": "qwen-local",
+        "retrieval_mode": "hybrid",
+        "candidates": 12,
+        "context_chunks": 2,
+        "prompt_bytes": 2289,
+        "retrieval_ms": 635.2862030034885,
+        "rerank_ms": 1373.615182004869,
+        "generation_ms": 2416.8455980034196,
+        "rerank_status": "applied",
+        "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2@a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+        "rerank_failure": null,
+        "input_tokens": 485,
+        "output_tokens": 41,
+        "generation_attempts": 1,
+        "prompt_version": "baseline-v1"
+      }
+    }
+  ]
+}

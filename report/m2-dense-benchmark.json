@@ -1,0 +1,47 @@
+{
+  "system": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "hardware": "AMD Ryzen 7 6800HS, 16 logical CPUs, CPU only",
+    "python": "3.11.18",
+    "qdrant": "1.20.3",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "model_revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+    "weights_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+    "uv_lock_sha256": "a655e7a6c01ac43618a112ec7bbdd401cbc566a5f90b6c52138064df5c732fd6",
+    "query_file_sha256": "5e57371732ebb789403a90af0237bbb88fbfdf990d6ee95a93bc9b5de0a237cc",
+    "corpus_manifest_sha256": "8b0ff0be441e0f254916080555eb0524a116e74ffd85b9e1faeba91ccfcf9aa2",
+    "embedding_threads": 2,
+    "embedding_batch_size": 16,
+    "segments_at_check": 2,
+    "full_scan_threshold_kib": 10,
+    "indexing_threshold_kib": 10,
+    "hnsw_m": 16,
+    "hnsw_ef_construct": 100
+  },
+  "comparison": {
+    "collection": "rag_dense-v1_59223545f7b64b39856283cf4ab7bc20_19b2aeb5968b786c3fb8c000",
+    "corpus_fingerprint": "61212f07e7a3c0b6184163198e8b8e0cbf2471e7964ffd79385552e356b99962",
+    "point_count": 206,
+    "indexed_vector_count": 206,
+    "embedding_profile": "19b2aeb5968b786c3fb8c00048b0c0b6b15484251becec5089c3bc1c0ff5fbd1",
+    "query_count": 12,
+    "repeats": 4,
+    "seed": 42,
+    "limit": 10,
+    "hnsw_ef": 64,
+    "mean_recall_vs_exact": 1.0,
+    "top_one_agreement": 1.0,
+    "exact": {
+      "mean_ms": 3.83920929167895,
+      "p50_ms": 3.830521000054432,
+      "p95_ms": 4.425339000590611,
+      "p99_ms": 5.632808999507688
+    },
+    "hnsw": {
+      "mean_ms": 3.8527047070905005,
+      "p50_ms": 3.701610996358795,
+      "p95_ms": 5.346896999981254,
+      "p99_ms": 5.651144994772039
+    }
+  }
+}

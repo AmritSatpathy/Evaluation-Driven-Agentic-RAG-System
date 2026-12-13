@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "split": "development",
+  "cases": [
+    {"id": "filter-response", "query": "How can a FastAPI response model suppress private fields from its output?", "source": "fastapi-response.md", "anchor": "limit and filter** the output data"},
+    {"id": "declare-response", "query": "Does the response_model argument belong to the FastAPI function or the HTTP method decorator?", "source": "fastapi-response.md", "anchor": "is a parameter of the \"decorator\" method"},
+    {"id": "dependencies-schema", "query": "How are declared dependency requirements reflected in FastAPI's OpenAPI schema?", "source": "fastapi-dependencies.md", "anchor": "All the request declarations, validations and requirements of your dependencies"},
+    {"id": "transaction-snapshot", "query": "Why might two consecutive SELECT statements in the same transaction see different committed data?", "source": "postgresql-isolation.html", "anchor": "two successive SELECT commands can see different data"},
+    {"id": "transaction-retry", "query": "How should a PostgreSQL application recover after a serialization failure?", "source": "postgresql-isolation.html", "anchor": "retry the whole transaction from the beginning"},
+    {"id": "btree-leading", "query": "Which columns of a multicolumn B-tree index matter most for reducing the index scan range?", "source": "postgresql-indexes.html", "anchor": "constraints on the leading (leftmost) columns"},
+    {"id": "brin-subset", "query": "Can a multicolumn BRIN index handle predicates on only some of its columns?", "source": "postgresql-indexes.html", "anchor": "A multicolumn BRIN index can be used with query conditions that involve any subset"},
+    {"id": "rollout-revision", "query": "Which part of a Deployment gets rolled back to an earlier revision?", "source": "kubernetes-deployments.md", "anchor": "only the Deployment's Pod template part is rolled back"},
+    {"id": "rollout-extra-pods", "query": "Which rolling update setting controls how far the number of Pods can exceed the desired count?", "source": "kubernetes-deployments.md", "anchor": "replicas + maxSurge"},
+    {"id": "service-nodeport", "query": "Which Service type exposes an application on each node's IP at a static port?", "source": "kubernetes-services.md", "anchor": "Exposes the Service on each Node's IP at a static port"}
+  ]
+}
