@@ -13,6 +13,7 @@ from .generation import cli as generation_cli
 from .ingestion.models import ChunkConfig, ChunkStrategy
 from .ingestion.sources import DocumentIngestion, load_manifest
 from .ingestion.store import CorpusStore
+from .observability import cli as telemetry_cli
 from .retrieval import cli as retrieval_cli
 
 
@@ -60,6 +61,7 @@ def _parser() -> argparse.ArgumentParser:
     retrieval_cli.add_commands(commands)
     generation_cli.add_commands(commands)
     evaluation_cli.add_commands(commands)
+    telemetry_cli.add_commands(commands)
     return parser
 
 
@@ -67,6 +69,8 @@ def _run(args: argparse.Namespace) -> object:
     command = args.command
     if command in evaluation_cli.COMMANDS:
         return evaluation_cli.execute(args)
+    if command in telemetry_cli.COMMANDS:
+        return telemetry_cli.execute(args)
     if command == "tool":
         from .tools.policy import parse_tool_call
 

@@ -8,6 +8,7 @@ from math import isfinite
 from qdrant_client import models
 
 from ..ingestion.models import Chunk
+from ..observability.tracing import span
 from .dense import (
     DenseFilter,
     DenseHit,
@@ -156,21 +157,37 @@ class QdrantRetriever:
                 raise IndexNotReady(
                     "The scored code-tokenized text index is missing or incompatible. Run retrieval-index."
                 )
-            points = self.index.client.query_points(
-                self.index.collection,
-                query=config.bm25.query(query),
-                using=BM25_FIELD,
-                limit=config.candidate_limit,
-                query_filter=filters.as_qdrant() if filters is not None else None,
-                with_payload=True,
-            ).points
+            with span("qdrant_bm25", kind="retriever") as observed:
+                points = self.index.client.query_points(
+                    self.index.collection,
+                    query=config.bm25.query(query),
+                    using=BM25_FIELD,
+                    limit=config.candidate_limit,
+                    query_filter=filters.as_qdrant() if filters is not None else None,
+                    with_payload=True,
+                ).points
+                if observed:
+                    observed.note(retrieved_chunks=len(points))
             lexical = rank_scored_points(points)
         if mode != RetrievalMode.BM25:
-            semantic = self.index._query(
-                self.index.embeddings.embed_query(query),
-                limit=config.candidate_limit,
-                filters=filters,
-                exact=config.exact,
-                hnsw_ef=config.hnsw_ef,
-            )
+            with span("embed_query", kind="embedding") as observed:
+                vector = self.index.embeddings.embed_query(query)
+                if observed:
+                    observed.note(model=self.index.embeddings.spec.model)
+            with span("qdrant_dense", kind="retriever") as observed:
+                semantic = self.index._query(
+                    vector,
+                    limit=config.candidate_limit,
+                    filters=filters,
+                    exact=config.exact,
+                    hnsw_ef=config.hnsw_ef,
+                )
+                if observed:
+                    observed.note(retrieved_chunks=len(semantic))
+        if mode == RetrievalMode.HYBRID:
+            with span("rank_fusion") as observed:
+                results = assemble_hits(lexical, semantic, mode, config)
+                if observed:
+                    observed.note(retrieved_chunks=len(results))
+                return results
         return assemble_hits(lexical, semantic, mode, config)

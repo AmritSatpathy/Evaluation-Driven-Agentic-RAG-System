@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-14",
+  "purpose": "CPU-only local service acceptance on one synthetic document",
+  "environment": {
+    "python": "3.11.18",
+    "docker_engine": "29.7.2",
+    "docker_compose": "5.5.0",
+    "fastapi": "0.168.0",
+    "uvicorn": "0.56.0",
+    "qdrant": "1.20.3",
+    "ollama": "0.40.22",
+    "architecture": "linux/amd64",
+    "embedding_model": {
+      "name": "Qdrant/bge-small-en-v1.5-onnx-Q",
+      "revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+      "onnx_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431"
+    },
+    "generation_model": {
+      "name": "SmolLM2-135M-Instruct-Q4_K_M",
+      "checkpoint_sha256": "bda484992f9655d22504b14e57985257fa6a86937c61f957cf99c10a3bcae169",
+      "ollama_reported_processor": "100% CPU",
+      "allocated_vram_bytes": 0
+    },
+    "source_artifacts": {
+      "uv_lock_sha256": "fcfaed1fbf74d739326f5d4f847d61a755d4f0c42824cdcea7076e151133263a",
+      "compose_sha256": "3d0863f3c805b07e0776d4cd2440fb289970b5e1c05d1e63b454fe477c662217",
+      "api_dockerfile_sha256": "e02cb52fd228e6dbe07b1c21d1d52966801e8f4cfefacb5bd8dc3889fda9060f"
+    }
+  },
+  "compose": {
+    "healthy_services": [
+      "api",
+      "ollama",
+      "qdrant"
+    ],
+    "host_publish_address": "127.0.0.1",
+    "ollama_image_override": {
+      "description": "Temporary CPU-only image assembled from the official Ollama 0.40.22 executable and CPU runtime files",
+      "executable_layer_sha256": "302d938393646e2286beb8584392e836c9778e439267198bd93ccd754920522b",
+      "cpu_library_donor": "ollama/ollama:0.40.22-rocm",
+      "cpu_library_donor_layer_sha256": "894bf0c090aec0291096ad4cd42dff3e804c9757ba1878c78e1e56b907b8c03c",
+      "cpu_libraries_received_in_prefix_bytes": 33554432,
+      "cpu_library_bundle_sha256": "1d07ef0241994ff7c3f54219eb08ab8b9bd358eab72caaca07797bda58ccecf3",
+      "default_full_ollama_image_verified": false
+    },
+    "health_without_ollama_http_status": 200,
+    "readiness_without_ollama_http_status": 503,
+    "stop_exit_codes": {
+      "api": 0,
+      "ollama": 0,
+      "qdrant": 143
+    }
+  },
+  "recorded_live_test": {
+    "health": "ok",
+    "readiness": "ready",
+    "admin": {
+      "unauthenticated_status": 401,
+      "ingest_status": "created",
+      "indexed_points": 1,
+      "delete_acknowledged": true
+    },
+    "sync_query": {
+      "status": "abstained",
+      "reason": "invalid_model_output",
+      "reported_input_tokens": 165,
+      "reported_output_tokens": 32,
+      "elapsed_ms": 1580.2234719999433
+    },
+    "stream_query": {
+      "events": [
+        "accepted",
+        "result"
+      ],
+      "status": "answered",
+      "reported_input_tokens": 165,
+      "reported_output_tokens": 35,
+      "elapsed_ms": 453.93971499993313
+    },
+    "cli": {
+      "admin_document_retrieved": true,
+      "answer_status": "answered",
+      "reported_input_tokens": 165,
+      "reported_output_tokens": 35,
+      "elapsed_ms": 812.050999000121
+    }
+  },
+  "followup_synchronous_queries": [
+    {
+      "status": "abstained",
+      "reason": "invalid_model_output"
+    },
+    {
+      "status": "answered",
+      "reason": null
+    }
+  ],
+  "checks": {
+    "m10_replay": {
+      "passed": 12
+    },
+    "cpu_suite": {
+      "passed": 227,
+      "skipped": 4,
+      "expected_warnings": 1,
+      "duration_seconds": 62.56
+    },
+    "ingestion_only": {
+      "passed": 43,
+      "skipped": 21,
+      "duration_seconds": 3.22
+    },
+    "http_contract_tests": [
+      "bound request sizes and authenticate administration",
+      "admit bounded concurrent work and preserve timed-out worker slots",
+      "drain admitted work before closing the HTTP worker resources",
+      "fail closed on a stale Qdrant index and repair it by synchronization"
+    ]
+  },
+  "reproduction_test": "tests/test_api_services.py::test_compose_http_and_cli_with_ollama"
+}

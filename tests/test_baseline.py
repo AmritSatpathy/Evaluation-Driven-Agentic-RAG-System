@@ -23,6 +23,7 @@ from evaluation_driven_agentic_rag_system.generation.providers import (
     MockGenerator,
 )
 from evaluation_driven_agentic_rag_system.ingestion.models import Chunk
+from evaluation_driven_agentic_rag_system.observability.tracing import Telemetry
 from evaluation_driven_agentic_rag_system.retrieval.hybrid import RetrievalHit
 from evaluation_driven_agentic_rag_system.retrieval.rerank import (
     RerankerUnavailable,
@@ -182,6 +183,29 @@ def test_abstention_context_exhaustion_and_provider_error_are_distinct():
     assert (
         failure.status == AnswerStatus.ERROR and failure.trace.generation_attempts == 2
     )
+
+
+def test_baseline_traces_reranker_fallback_and_failed_provider_attempts(tmp_path):
+    log = tmp_path / "baseline.jsonl"
+    pipeline = BaselineRAG(
+        FixtureRetriever([make_hit("test", "PRIVATE_EVIDENCE")]),
+        StubGenerator(),
+        FixtureReranker(RerankerUnavailable("PRIVATE_FAILURE")),
+        telemetry=Telemetry(log, remote_requested=True),
+    )
+    result = pipeline.answer("PRIVATE_QUERY?")
+    assert result.reason == AnswerReason.GENERATION_FAILED
+    raw = log.read_text()
+    assert "PRIVATE" not in raw
+    data = json.loads(raw)
+    assert result.telemetry.trace_id == data["trace_id"]
+    assert data["remote_status"] == "unconfigured"
+    assert data["cost"]["estimated_api_cost_usd"] is None
+    stages = {row["name"]: row["attributes"] for row in data["spans"]}
+    assert stages["rerank"]["rerank_status"] == "fallback"
+    assert stages["rerank"]["fallback"] == "reranker_unavailable"
+    assert stages["model_call"]["attempts"] == 2
+    assert "input_tokens" not in stages["model_call"]
 
 
 def test_duplicate_citation_ids_resolve_once():

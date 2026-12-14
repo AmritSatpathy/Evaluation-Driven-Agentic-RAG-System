@@ -1,5 +1,7 @@
 """CPU cross-encoder scoring with stable first-stage fallback."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -10,10 +12,11 @@ from time import perf_counter
 from typing import TYPE_CHECKING, Protocol
 
 from .embeddings import model_files_digest
-from .hybrid import RetrievalHit
 
 if TYPE_CHECKING:
     from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+    from .hybrid import RetrievalHit
 
 DEFAULT_RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
 DEFAULT_RERANKER_REVISION = "a09144355adeed5f58c8ed011d209bf8ee5a1fec"

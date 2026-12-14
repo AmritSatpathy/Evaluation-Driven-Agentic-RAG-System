@@ -146,6 +146,11 @@ class DocumentIngestion:
         )
         return self._ingest(source, self._read_file(path), config)
 
+    def ingest_bytes(
+        self, source: SourceSpec, data: bytes, config: ChunkConfig
+    ) -> IngestResult:
+        return self._ingest(source, self._checked_bytes(data), config)
+
     def ingest_approved(
         self,
         entry: ManifestEntry,

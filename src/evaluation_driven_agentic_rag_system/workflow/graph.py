@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass, field, replace
 from functools import partial
 from time import monotonic
@@ -58,6 +59,13 @@ from ..generation.providers import (
     GenerationError,
     GenerationResult,
     StructuredGenerator,
+)
+from ..observability.tracing import (
+    Telemetry,
+    TraceReference,
+    model_usage,
+    span,
+    tracing_active,
 )
 from ..retrieval.dense import DenseFilter, IndexNotReady
 from ..retrieval.hybrid import RetrievalHit
@@ -192,6 +200,7 @@ class WorkflowResult:
     context: tuple[ContextSpan, ...] = ()
     tool: ToolResult | None = None
     grounding: GroundingTrace | None = None
+    telemetry: TraceReference | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -240,18 +249,21 @@ class AgenticRAG:
         reranker: Reranker | None = None,
         *,
         tools: ToolExecutor | None = None,
+        telemetry: Telemetry | None = None,
+        workers: int = 1,
     ) -> None:
         self.retriever = retriever
         self.generator = generator
         self.reranker = reranker
         self.tools = tools
+        self.telemetry = telemetry
         self._executor = ThreadPoolExecutor(
-            max_workers=1, thread_name_prefix="rag-graph"
+            max_workers=workers, thread_name_prefix="rag-graph"
         )
         self._graph = self._compile()
 
-    def close(self) -> None:
-        self._executor.shutdown(wait=False, cancel_futures=True)
+    def close(self, *, wait: bool = False) -> None:
+        self._executor.shutdown(wait=wait, cancel_futures=True)
 
     def _compile(self):
         graph = StateGraph(WorkflowState, context_schema=_RunContext)
@@ -355,6 +367,15 @@ class AgenticRAG:
 
     @staticmethod
     def _bounded(name: str, node: _Node):
+        kind = {
+            "retrieve": "retriever",
+            "execute_tool": "tool",
+            "validate_input": "guardrail",
+            "verify_citations": "guardrail",
+            "verify_claims": "evaluator",
+            "validate_output": "guardrail",
+        }.get(name, "span")
+
         def invoke(
             state: WorkflowState, runtime: Runtime[_RunContext]
         ) -> WorkflowState:
@@ -362,26 +383,65 @@ class AgenticRAG:
             budget = run.budget
             started = monotonic()
             entered = False
-            try:
-                if name != "abstain":
-                    budget.check_step(terminal=name == "validate_output")
-                entered = True
-                update = node(state, run)
-            except BudgetExceeded as exc:
+            with span(name, kind=kind) as observed:
+                try:
+                    if name != "abstain":
+                        budget.check_step(terminal=name == "validate_output")
+                    entered = True
+                    update = node(state, run)
+                except BudgetExceeded as exc:
+                    update = {
+                        "reason": AnswerReason.BUDGET_EXHAUSTED,
+                        "budget_limit": exc.limit,
+                    }
                 if entered:
                     budget.stages.append(Stage(name, (monotonic() - started) * 1000))
-                return {
-                    "reason": AnswerReason.BUDGET_EXHAUSTED,
-                    "budget_limit": exc.limit,
-                }
-            budget.stages.append(Stage(name, (monotonic() - started) * 1000))
+                if observed:
+                    decision = update.get("decision")
+                    ranked = update.get("reranked")
+                    tool = update.get("tool_result")
+                    route = state.get("active_route")
+                    observed.note(
+                        reason=update.get("reason")
+                        or (state.get("reason") if name == "abstain" else None),
+                        budget_limit=update.get("budget_limit"),
+                        status="error"
+                        if update.get("reason") in _ERROR_REASONS
+                        else None,
+                        evidence_sufficient=update.get("evidence_sufficient"),
+                        route=decision.route if decision else None,
+                        fallback="router_fallback"
+                        if decision and decision.fallback_reason
+                        else "reranker_unavailable"
+                        if ranked and ranked.status == RerankStatus.FALLBACK
+                        else None,
+                        used_fallback=True if update.get("retry_retrieval") else None,
+                        retrieval_mode=route.retrieval_mode
+                        if name == "retrieve" and route
+                        else None,
+                        retrieved_chunks=len(update["hits"])
+                        if "hits" in update
+                        else None,
+                        filtered_chunks=update.get("filtered_chunks"),
+                        rerank_status=ranked.status if ranked else None,
+                        model=ranked.model_id if ranked else None,
+                        reranked_chunks=len(ranked.evidence)
+                        if ranked and ranked.status == RerankStatus.APPLIED
+                        else None,
+                        tool_name=tool.tool if tool else None,
+                        tool_status=tool.status if tool else None,
+                        tool_output_bytes=tool.output_bytes if tool else None,
+                    )
             return update
 
         return invoke
 
     def _call(self, run: _RunContext, operation: Callable[[], T]) -> T:
         run.budget.check_time()
-        pending = self._executor.submit(operation)
+        if tracing_active():
+            pending = self._executor.submit(copy_context().run, operation)
+        else:
+            pending = self._executor.submit(operation)
         try:
             return pending.result(timeout=run.budget.remaining_seconds())
         except TimeoutError as exc:
@@ -403,22 +463,47 @@ class AgenticRAG:
         budget.check_time()
         output_cap = budget.reserve_model(prompt.byte_count, wanted_tokens)
         config = replace(run.config.baseline.generation, max_output_tokens=output_cap)
-        try:
-            generated = self._call(
-                run,
-                partial(
-                    self.generator.generate_structured,
-                    prompt,
-                    config,
-                    schema=schema,
-                    schema_name=schema_name,
-                    deadline_timeout=budget.remaining_seconds(),
-                ),
+        with span("model_call", kind="generation") as observed:
+            if observed:
+                observed.note(
+                    model=self.generator.model_id,
+                    prompt_version=prompt.version,
+                    schema=schema_name,
+                    prompt_bytes=prompt.byte_count,
+                    output_token_limit=output_cap,
+                )
+            try:
+                generated = self._call(
+                    run,
+                    partial(
+                        self.generator.generate_structured,
+                        prompt,
+                        config,
+                        schema=schema,
+                        schema_name=schema_name,
+                        deadline_timeout=budget.remaining_seconds(),
+                    ),
+                )
+            except (GenerationError, BudgetExceeded) as exc:
+                budget.record_missing_response()
+                model_usage(
+                    observed,
+                    model=self.generator.model_id,
+                    input_tokens=None,
+                    output_tokens=None,
+                    attempts=exc.attempts if isinstance(exc, GenerationError) else 1,
+                    success=False,
+                )
+                raise
+            model_usage(
+                observed,
+                model=self.generator.model_id,
+                input_tokens=generated.input_tokens,
+                output_tokens=generated.output_tokens,
+                attempts=generated.attempts,
+                success=True,
             )
-        except (GenerationError, BudgetExceeded):
-            budget.record_missing_response()
-            raise
-        budget.record(generated, prompt.byte_count, output_cap)
+            budget.record(generated, prompt.byte_count, output_cap)
         return generated
 
     @staticmethod
@@ -564,23 +649,24 @@ class AgenticRAG:
                 "budget_limit": exc.limit,
             }
         if state.get("guarded"):
-            safe_hits = [
-                hit
-                for hit in hits
-                if screen_text(
-                    "\n".join(
-                        (
-                            hit.chunk.title,
-                            hit.chunk.heading or "",
-                            hit.chunk.version,
-                            hit.chunk.source,
-                            hit.chunk.text,
-                        )
-                    ),
-                    request=True,
-                )
-                is None
-            ]
+            with span("screen_evidence", kind="guardrail"):
+                safe_hits = [
+                    hit
+                    for hit in hits
+                    if screen_text(
+                        "\n".join(
+                            (
+                                hit.chunk.title,
+                                hit.chunk.heading or "",
+                                hit.chunk.version,
+                                hit.chunk.source,
+                                hit.chunk.text,
+                            )
+                        ),
+                        request=True,
+                    )
+                    is None
+                ]
             discarded = len(hits) - len(safe_hits)
             update["filtered_chunks"] = state.get("filtered_chunks", 0) + discarded
             hits = safe_hits
@@ -593,7 +679,8 @@ class AgenticRAG:
         if search is not None:
             batches = (*state.get("batches", ()), RetrievedBatch(search, tuple(hits)))
             update["batches"] = batches
-            hits = merge_batches(batches, k=run.config.baseline.retrieval.rrf_k)
+            with span("merge_query_results"):
+                hits = merge_batches(batches, k=run.config.baseline.retrieval.rrf_k)
         update["hits"] = hits
         return update
 
@@ -932,6 +1019,43 @@ class AgenticRAG:
         *,
         config: WorkflowConfig = WorkflowConfig(),
         filters: DenseFilter | None = None,
+    ) -> WorkflowResult:
+        if self.telemetry is None:
+            return self._invoke(query, config, filters)
+        with self.telemetry.request("agent") as trace:
+            result = self._invoke(query, config, filters)
+            answer, usage = result.answer, result.usage
+            trace.root.note(
+                status=answer.status,
+                reason=answer.reason,
+                model=self.generator.model_id,
+                routing=result.decision.mode if result.decision else None,
+                route=result.decision.route if result.decision else None,
+                fallback="router_fallback"
+                if result.decision and result.decision.fallback_reason
+                else None,
+                prompt_version=answer.trace.prompt_version,
+                retrieval_mode=answer.trace.retrieval_mode,
+                rerank_status=answer.trace.rerank_status,
+                retrieved_chunks=answer.trace.candidates,
+                context_chunks=answer.trace.context_chunks,
+                prompt_bytes=answer.trace.prompt_bytes,
+                citation_count=len(answer.citations),
+                input_tokens=usage.reported_input_tokens,
+                output_tokens=usage.reported_output_tokens,
+                input_tokens_charged=usage.input_tokens_charged,
+                output_tokens_reserved=usage.output_tokens_reserved,
+                model_calls=usage.model_calls,
+                retrieval_calls=usage.retrieval_calls,
+                tool_calls=usage.tool_calls,
+                steps=usage.steps,
+                budget_limit=result.budget_limit,
+                evidence_sufficient=result.evidence_sufficient,
+            )
+            return replace(result, telemetry=trace.reference)
+
+    def _invoke(
+        self, query: str, config: WorkflowConfig, filters: DenseFilter | None
     ) -> WorkflowResult:
         run = _RunContext(config, RunBudget(config.limits), filters)
         try:

@@ -6,6 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from ..ingestion.store import CorpusStore
+from ..observability.cli import add_trace_arguments, request_telemetry
 from ..retrieval.cli import add_filter_arguments, add_index_arguments, open_index
 
 COMMANDS = frozenset(
@@ -21,6 +22,7 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     )
     for parser in (answer, agent, batch):
         _answer_arguments(parser, query=parser is not batch)
+        add_trace_arguments(parser)
     for parser in (agent, batch):
         _agent_arguments(parser)
     batch.add_argument("dataset", type=Path)
@@ -216,11 +218,18 @@ def execute(args: argparse.Namespace, store: CorpusStore) -> object:
         )
 
         def run_answer(generator):
+            with request_telemetry(args) as telemetry:
+                return run_with_telemetry(generator, telemetry)
+
+        def run_with_telemetry(generator, telemetry):
             if args.command == "answer":
-                rag = BaselineRAG(retriever, generator, reranker)
-                return asdict(
+                rag = BaselineRAG(retriever, generator, reranker, telemetry=telemetry)
+                record = asdict(
                     rag.answer(args.query, config=pipeline_config, filters=filters)
                 )
+                if record["telemetry"] is None:
+                    record.pop("telemetry")
+                return record
             try:
                 from ..workflow.budget import WorkflowLimits
                 from ..workflow.graph import AgenticRAG, WorkflowConfig
@@ -255,7 +264,9 @@ def execute(args: argparse.Namespace, store: CorpusStore) -> object:
                         "Install MCP dependencies with uv sync --locked --extra agent --extra tools"
                     ) from exc
                 tools = McpToolClient(timeout_seconds=args.tool_timeout)
-            workflow = AgenticRAG(retriever, generator, reranker, tools=tools)
+            workflow = AgenticRAG(
+                retriever, generator, reranker, tools=tools, telemetry=telemetry
+            )
             try:
                 if args.command == "eval-answers":
                     from ..evaluation.dataset import Split, load_dataset
@@ -283,9 +294,13 @@ def execute(args: argparse.Namespace, store: CorpusStore) -> object:
                         "generation_provider": args.provider,
                         "generation_revision": revision,
                     }
-                return asdict(
+                record = asdict(
                     workflow.invoke(args.query, config=workflow_config, filters=filters)
                 )
+                record["answer"].pop("telemetry")
+                if record["telemetry"] is None:
+                    record.pop("telemetry")
+                return record
             finally:
                 workflow.close()
 

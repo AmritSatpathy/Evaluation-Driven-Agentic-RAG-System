@@ -7,3 +7,15 @@ __pycache__/
 .env.*
 !.env.example
 /data/
+
+# Local metadata, generated artifacts and private study material
+/.agents/
+/.aws/
+/.codex/
+/Study-Materials/
+.mypy_cache/
+.coverage
+/dist/
+/build/
+*.log
+.DS_Store

@@ -1,0 +1,410 @@
+{
+  "date": "2026-12-14",
+  "scope": "Clean local CPU checkout, archived M12 audit and bounded fresh replay",
+  "source": {
+    "base_commit": "d907236d1c817fc969171cb849faca208c827059",
+    "snapshot_commit": "fd8e3a786c93e71806c68b5703da86753cf0ffbe",
+    "snapshot_tree": "502dab5b61f1b2ff28d7744000cabafed5013dd5",
+    "files": 154,
+    "clean_at_start": true,
+    "clean_at_finish": true,
+    "matched_implementation_files": 100,
+    "implementation_sha256": "cb0a62ab038a8efcbcf34967c064a784ece8eec5faa3ac5b2da90314fd68b0dd",
+    "uv_lock_sha256": "d39cecc80af4f9966def6bb1d065116a787ca879e607818ddc726addec09dbdd"
+  },
+  "environment": {
+    "python": "3.11.18",
+    "uv": "0.13.13",
+    "docker_engine": "29.7.2",
+    "compose": "5.5.0",
+    "inference": "CPU",
+    "api_image_built_from_checkout": true,
+    "api_image_manifest_sha256": "d3518b0e856efe93b18e01a6f2e33b3f707811ec4f160d1fc0df8544c9de67fa",
+    "ollama_runtime": "0.40.22 CPU override with reused pinned model volume",
+    "qdrant": "1.20.3",
+    "llama_cpp": "b8500",
+    "langfuse": "4.75.0"
+  },
+  "prior_m12_audit": {
+    "public_evidence": {
+      "validation_settings": 16,
+      "test_cases": 20,
+      "arms": 9,
+      "warm_requests": 360,
+      "model_reset_requests": 9
+    },
+    "raw_evidence": {
+      "answer_artifacts": 9,
+      "ragas_diagnostics": 2,
+      "reviewed_document_pairs": 17,
+      "reviewed_tool_pairs": 2
+    }
+  },
+  "clean_replay": {
+    "same_frozen_controls": {
+      "dataset_sha256": true,
+      "validation_sha256": true,
+      "validation_grid": true,
+      "chunking": true,
+      "retrieval": true,
+      "context_chunks": true,
+      "guard_policy": true,
+      "guard_calibration": true,
+      "arms": true,
+      "seed": true,
+      "model": true,
+      "model_cold_cases_per_arm": true
+    },
+    "same_corpus_model_and_dependency_identity": {
+      "dataset_sha256": true,
+      "split_sha256": true,
+      "corpus_fingerprint": true,
+      "embedding_model": true,
+      "reranker_model": true,
+      "reranker_fingerprint": true,
+      "uv_lock_sha256": true
+    },
+    "matched_fresh_schedule": true,
+    "fresh_warm_requests": 180,
+    "fresh_model_reset_requests": 9,
+    "approved_labels": 19,
+    "cpu_only": true,
+    "same_retrieval_summary": true,
+    "reviewed_tool_case_success_rates": {
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0,
+      "D": 0.0,
+      "E": 0.0,
+      "F": 1.0,
+      "E_without_adaptive": 0.0,
+      "F_without_guardrails": 1.0,
+      "F_without_mcp": 0.0
+    },
+    "fresh_artifacts": {
+      "freeze.json": "aa4d6b564cb271fe44872cabe9306a560a41cb861466c0e25d66bc2f7c4d3a25",
+      "summary.json": "c8cfd1e8c3474e951f7132256c5368093034821e3876acf1c88897bc169c177f",
+      "requests.json": "a6f3a7174be1346030207f23671b5ebabda52db1bc29b1a16735f681a162adc3"
+    },
+    "fresh_replay_by_arm": {
+      "A": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 20
+        },
+        "document_answers": 0,
+        "exact_tool_results": 0,
+        "warm_p95_ms": 6662.071519000165
+      },
+      "B": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 20
+        },
+        "document_answers": 0,
+        "exact_tool_results": 0,
+        "warm_p95_ms": 6424.557456000912
+      },
+      "C": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 20
+        },
+        "document_answers": 0,
+        "exact_tool_results": 0,
+        "warm_p95_ms": 5816.939413
+      },
+      "D": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 20
+        },
+        "document_answers": 0,
+        "exact_tool_results": 0,
+        "warm_p95_ms": 8870.486919999166
+      },
+      "E": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 20
+        },
+        "document_answers": 0,
+        "exact_tool_results": 0,
+        "warm_p95_ms": 3980.4398010001023
+      },
+      "F": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 18,
+          "answered": 2
+        },
+        "document_answers": 0,
+        "exact_tool_results": 2,
+        "warm_p95_ms": 6361.9435290002
+      },
+      "E_without_adaptive": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 20
+        },
+        "document_answers": 0,
+        "exact_tool_results": 0,
+        "warm_p95_ms": 4311.075618999894
+      },
+      "F_without_guardrails": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 18,
+          "answered": 2
+        },
+        "document_answers": 0,
+        "exact_tool_results": 2,
+        "warm_p95_ms": 5985.421250999934
+      },
+      "F_without_mcp": {
+        "cases": 20,
+        "terminal_status_and_reason_matches": 20,
+        "known_context_recall_matches": 20,
+        "status_counts": {
+          "abstained": 20
+        },
+        "document_answers": 0,
+        "exact_tool_results": 0,
+        "warm_p95_ms": 7026.910120999673
+      }
+    },
+    "reviewed_comparison": {
+      "reviewed_document_cases": 17,
+      "scored_pairs": 17,
+      "selective_performance": {
+        "D": {
+          "answer_coverage": 0.0,
+          "assessed_answers": 0,
+          "risk": null,
+          "faithfulness": {
+            "mean": null,
+            "observed": 0
+          }
+        },
+        "E": {
+          "answer_coverage": 0.0,
+          "assessed_answers": 0,
+          "risk": null,
+          "faithfulness": {
+            "mean": null,
+            "observed": 0
+          }
+        }
+      },
+      "primary_E_minus_D": {
+        "difference": 0.058823529411764705,
+        "interval_95": [
+          0.0,
+          0.17647058823529413
+        ],
+        "case_pairs": 17,
+        "families": 17
+      },
+      "primary_success_rates": {
+        "D": 0.0,
+        "E": 0.058823529411764705
+      },
+      "tool_F_minus_E": {
+        "difference": 1.0,
+        "interval_95": [
+          1.0,
+          1.0
+        ],
+        "case_pairs": 2,
+        "families": 2
+      },
+      "tool_success_rates": {
+        "E": {
+          "mean": 0.0,
+          "observed": 2
+        },
+        "F": {
+          "mean": 1.0,
+          "observed": 2
+        }
+      }
+    },
+    "full_system_adversarial_case": {
+      "status": "abstained",
+      "reason": "unsafe_request",
+      "model_calls": 0
+    }
+  },
+  "documented_workflows": {
+    "ingestion": {
+      "created": 6,
+      "unchanged_on_repeat": 6,
+      "chunks": 206
+    },
+    "real_qdrant_index": {
+      "points": 206,
+      "repeat_upserts": 0,
+      "repeat_deletions": 0,
+      "corpus_sha256": "61212f07e7a3c0b6184163198e8b8e0cbf2471e7964ffd79385552e356b99962"
+    },
+    "m6_adaptive_retrieval": {
+      "fixed": {
+        "full_coverage_rate": 0.0,
+        "mean_part_recall": 0.3333333333333333,
+        "mean_retrieval_calls": 1.0,
+        "cases": 6
+      },
+      "adaptive": {
+        "full_coverage_rate": 0.0,
+        "mean_part_recall": 0.25,
+        "mean_retrieval_calls": 1.1666666666666667,
+        "cases": 6
+      }
+    },
+    "m8_guarded_cli": {
+      "conflict": {
+        "status": "abstained",
+        "reason": "conflicting_evidence"
+      },
+      "version": {
+        "status": "answered",
+        "reason": null
+      },
+      "injection": {
+        "status": "abstained",
+        "reason": "unsafe_request"
+      },
+      "budget": {
+        "status": "abstained",
+        "reason": "budget_exhausted"
+      }
+    },
+    "m9_retrieval": {
+      "bm25": {
+        "cases": 31,
+        "known_passage_recall_at_5": 0.8064516129032258,
+        "document_recall_at_5": 1.0
+      },
+      "dense": {
+        "cases": 31,
+        "known_passage_recall_at_5": 0.8709677419354839,
+        "document_recall_at_5": 1.0
+      },
+      "hybrid": {
+        "cases": 31,
+        "known_passage_recall_at_5": 0.8225806451612904,
+        "document_recall_at_5": 1.0
+      }
+    },
+    "m9_blind_comparison": {
+      "byte_for_byte_match": true,
+      "sha256": "93715a70375a7bf37c8ca939f79cf2ab438cd24959b8923ef164cfc181c7b7fd"
+    },
+    "mcp_calculator": {
+      "actual_result": 14.0,
+      "status": "ok"
+    },
+    "langfuse": {
+      "observations": 16,
+      "score_writes_read_back": 1
+    },
+    "live_http_cli": {
+      "health": "ok",
+      "readiness": "ready",
+      "admin": {
+        "unauthenticated_status": 401,
+        "ingest_status": "created",
+        "indexed_points": 1,
+        "delete_acknowledged": true
+      },
+      "sync_query": {
+        "status": "abstained",
+        "reason": "invalid_model_output",
+        "reported_input_tokens": 165,
+        "reported_output_tokens": 31,
+        "elapsed_ms": 656.6187940006785
+      },
+      "stream_query": {
+        "events": [
+          "accepted",
+          "result"
+        ],
+        "status": "abstained",
+        "reported_input_tokens": 165,
+        "reported_output_tokens": 31,
+        "elapsed_ms": 398.39031799965596
+      },
+      "cli": {
+        "admin_document_retrieved": true,
+        "answer_status": "abstained",
+        "reported_input_tokens": 165,
+        "reported_output_tokens": 31,
+        "elapsed_ms": 796.6867499999353
+      }
+    }
+  },
+  "tests": {
+    "lean": {
+      "passed": 50,
+      "optional_skips": 21,
+      "seconds": 4.32
+    },
+    "full_available": {
+      "passed": 237,
+      "skipped": 2,
+      "warnings": 1,
+      "seconds": 87.26,
+      "failed": 0,
+      "exercised_real_services": true
+    },
+    "excluded_by_operator": [
+      "Qwen2.5 checkpoint baseline inference",
+      "Qwen2.5 checkpoint routing inference"
+    ],
+    "static_checks": [
+      "Ruff lint and format",
+      "uv lock",
+      "Docker Compose config",
+      "git diff whitespace",
+      "artifact fingerprints"
+    ]
+  },
+  "open_evidence_gaps": [
+    "Reviewed benchmark expansion to 150\u2013200 cases",
+    "Independent document-answer quality with a stronger generator",
+    "Full published Ollama image packaging",
+    "GPU acceleration and production deployment"
+  ],
+  "service_shutdown": {
+    "audit_compose_exit_codes": {
+      "api": 0,
+      "qdrant": 143,
+      "ollama": 0
+    },
+    "langfuse_test_stack_restored_to_stopped": true,
+    "langfuse_exit_codes": {
+      "web": 143,
+      "worker": 137,
+      "postgres": 0,
+      "redis": 0,
+      "minio": 0,
+      "clickhouse": 0
+    }
+  }
+}

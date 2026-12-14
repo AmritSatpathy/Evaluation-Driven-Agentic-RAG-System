@@ -23,6 +23,13 @@ rag = ["evaluation-driven-agentic-rag-system[dense]", "httpx>=0.28,<1"]
 agent = ["evaluation-driven-agentic-rag-system[rag]", "langgraph>=1.3,<1.4", "langsmith>=0.16,<1"]
 tools = ["mcp>=2.3,<2.4", "pydantic>=2.11,<3"]
 eval = ["evaluation-driven-agentic-rag-system[agent]", "ragas>=0.4.4,<0.5", "openai>=2,<3"]
+benchmark = ["evaluation-driven-agentic-rag-system[eval,tools]", "matplotlib>=3.10,<4"]
+serve = [
+    "evaluation-driven-agentic-rag-system[agent]",
+    "fastapi>=0.128,<1",
+    "prometheus-client>=0.22,<1",
+    "uvicorn>=0.40,<1",
+]
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.12,<1"]

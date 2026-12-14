@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ..ingestion.store import CorpusStore
 from ..retrieval.cli import add_index_arguments, open_index
+from . import benchmark_audit, benchmark_cli
 from .dataset import Split, load_dataset
 from .observations import load_answer_run
 from .review import compare_review, prepare_review, review_ids
@@ -18,6 +19,10 @@ COMMANDS = frozenset(
         "eval-ragas",
         "eval-review-packet",
         "eval-review-compare",
+        benchmark_cli.COMMAND,
+        benchmark_audit.COMMAND,
+        benchmark_cli.LABEL_COMMAND,
+        "eval-benchmark-review",
     }
 )
 
@@ -59,8 +64,12 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     ragas.add_argument("--evaluator-output-tokens", type=int, default=512)
     ragas.add_argument("--relevancy-strictness", type=int, default=3)
     ragas.add_argument("--seed", type=int, default=42)
-    ragas.add_argument(
+    subset = ragas.add_mutually_exclusive_group()
+    subset.add_argument(
         "--review-packet", type=Path, help="Score the cases chosen for blind review"
+    )
+    subset.add_argument(
+        "--case-id", action="append", help="Score an explicit saved case, repeatable"
     )
     ragas.add_argument(
         "--metric", action="append", help="Score only the requested metric, repeatable"
@@ -69,10 +78,30 @@ def add_commands(commands: argparse._SubParsersAction) -> None:
     review.add_argument("--limit", type=int, default=6)
     compare.add_argument("ragas_scores", type=Path)
     compare.add_argument("review", type=Path)
+    benchmark_cli.add_command(commands)
+    benchmark_audit.add_command(commands)
+    benchmark_review = commands.add_parser(
+        "eval-benchmark-review", help="Prepare or score the blind D/E review"
+    )
+    benchmark_review.add_argument("dataset", type=Path)
+    benchmark_review.add_argument("run_dir", type=Path)
+    benchmark_review.add_argument("--label-review", type=Path)
+    benchmark_review.add_argument("--ratings", type=Path)
+    benchmark_review.add_argument("--plot", action="store_true")
 
 
 def execute(args: argparse.Namespace) -> dict:
     dataset = load_dataset(args.dataset)
+    if args.command == benchmark_audit.COMMAND:
+        return benchmark_audit.execute(args, dataset)
+    if args.command == benchmark_cli.COMMAND:
+        return benchmark_cli.execute(args, dataset)
+    if args.command == benchmark_cli.LABEL_COMMAND:
+        return benchmark_cli.label_packet(dataset, args.dataset)
+    if args.command == "eval-benchmark-review":
+        from .benchmark_review import execute_review
+
+        return execute_review(args, dataset)
     if args.command == "eval-dataset":
         return dataset.describe()
     if args.command == "eval-retrieval":
@@ -129,6 +158,10 @@ def execute(args: argparse.Namespace) -> dict:
         if args.review_packet
         else None
     )
+    if args.case_id:
+        review_cases = set(args.case_id)
+        if len(review_cases) != len(args.case_id) or review_cases - cases.keys():
+            raise ValueError("Select distinct case IDs present in the saved answer run")
     selected = (
         {**run, "rows": [row for row in run["rows"] if row["id"] in review_cases]}
         if review_cases is not None

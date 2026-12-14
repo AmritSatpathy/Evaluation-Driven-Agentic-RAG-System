@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-14",
+  "purpose": "Single synthetic development case exercising CPU workflow, Langfuse trace export and RAGAS score read-back",
+  "reproduction_test": "tests/test_evaluation_services.py::test_live_langfuse_trace_and_ragas_score",
+  "environment": {
+    "device": "CPU",
+    "python": "3.11.18",
+    "qdrant": "1.20.3",
+    "llama_cpp": "b8500",
+    "model": "SmolLM2 135M, Q4_K_M GGUF, served as qwen-local",
+    "model_revision": "sha256:bda484992f9655d22504b14e57985257fa6a86937c61f957cf99c10a3bcae169",
+    "encoder": {
+      "model": "BAAI/bge-small-en-v1.5",
+      "revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+      "dimension": 384,
+      "distance": "cosine",
+      "normalized": true,
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "implementation": "fastembed/0.9.1 onnxruntime/1.32.0 1f9ba29c68f78dc9ebdbc6a72dcf354800e9cd29fcd76634a8cb18b865ec69ef"
+    },
+    "langfuse_version": "4.75.0",
+    "langfuse_compose_source": "https://raw.githubusercontent.com/langfuse/langfuse/v4.75.0/docker-compose.yml",
+    "langfuse_compose_source_sha256": "0f34f0fa6c039b2ba1951d69eba073ed5d75c8a908aa1ca8ef822e83507cec5f",
+    "ragas_version": "0.4.4",
+    "uv_lock_sha256": "2a6d0c9e7b2a75623fef58bc4e6cd66e55bb320b65f1172165ade4148642a35e"
+  },
+  "run": {
+    "created_at_utc": "2026-12-14T07:41:22.985633+00:00",
+    "split": "development",
+    "seed": 42,
+    "dataset_sha256": "77fad72722e8e1c64486a56929fb1dd81213e5c7c7a177fe99bb5795cf18d276",
+    "split_sha256": "911cfa7870eff063f2b6e90b91b7977965994caba295b7c64adeea56e26e3f3f",
+    "corpus_fingerprint": "db1fa15b274dfbf809a0b492d28fc8c3e207eba9f3b9c042ea0a8911c55b33eb",
+    "answer_run_sha256": "c6bef12e33c05c30b967c45c4a1ca04ea6bced07cfae0a72a76f15e887bd96f6",
+    "ragas_run_sha256": "d2a0bddc8f72530f2bbfcedf8bd05ef419c119df49a4df3b074807b42b5abbf6",
+    "config": {
+      "routing": "fixed",
+      "baseline": {
+        "mode": "hybrid",
+        "retrieval": {
+          "limit": 12,
+          "candidate_limit": 40,
+          "group_by_document": false,
+          "exact": true,
+          "hnsw_ef": 64,
+          "bm25": {
+            "k1": 1.2,
+            "b": 0.75
+          },
+          "rrf_k": 60,
+          "bm25_weight": 1.0,
+          "dense_weight": 1.0
+        },
+        "max_context_chunks": 1,
+        "max_prompt_bytes": 7000,
+        "generation": {
+          "temperature": 0.0,
+          "max_output_tokens": 192,
+          "context_window": 4096,
+          "seed": 42
+        }
+      },
+      "limits": {
+        "max_steps": 16,
+        "max_retrieval_calls": 2,
+        "max_model_calls": 2,
+        "max_input_tokens": 8192,
+        "max_output_tokens": 256,
+        "max_duration_seconds": 30.0,
+        "max_tool_calls": 1
+      },
+      "max_query_bytes": 2048,
+      "adaptive_retrieval": false,
+      "verify_evidence": false
+    },
+    "evaluator": {
+      "model": "qwen-local",
+      "revision": "sha256:bda484992f9655d22504b14e57985257fa6a86937c61f957cf99c10a3bcae169",
+      "timeout": 30,
+      "seed": 42,
+      "max_tokens": 512,
+      "relevancy_strictness": 3,
+      "temperature": 0,
+      "structured_output": "json_schema"
+    },
+    "answer_status": "abstained",
+    "answer_reason": "invalid_model_output"
+  },
+  "trace": {
+    "trace_id": "953ebc2ca6874f7eb281fa3096cbfedc",
+    "request_id": "c1ceb92c-2f99-4ed7-b5a5-583a39ef06a7",
+    "remote_status": "accepted",
+    "duration_ms_before_export": 1466.545574,
+    "observations_read_back": 16,
+    "parent_links_match": true,
+    "local_stage_path": [
+      "validate_input",
+      "classify_query",
+      "select_route",
+      "retrieve",
+      "rerank",
+      "assess_evidence",
+      "build_context",
+      "generate",
+      "verify_citations",
+      "abstain"
+    ],
+    "local_observations": [
+      {
+        "name": "agent",
+        "type": "agent",
+        "duration_ms": 1466.545574
+      },
+      {
+        "name": "validate_input",
+        "type": "guardrail",
+        "duration_ms": 0.062141
+      },
+      {
+        "name": "classify_query",
+        "type": "span",
+        "duration_ms": 0.085176
+      },
+      {
+        "name": "select_route",
+        "type": "span",
+        "duration_ms": 0.070342
+      },
+      {
+        "name": "retrieve",
+        "type": "retriever",
+        "duration_ms": 466.160513
+      },
+      {
+        "name": "qdrant_bm25",
+        "type": "retriever",
+        "duration_ms": 5.797216
+      },
+      {
+        "name": "embed_query",
+        "type": "embedding",
+        "duration_ms": 446.464764
+      },
+      {
+        "name": "qdrant_dense",
+        "type": "retriever",
+        "duration_ms": 5.244988
+      },
+      {
+        "name": "rank_fusion",
+        "type": "span",
+        "duration_ms": 0.085839
+      },
+      {
+        "name": "rerank",
+        "type": "span",
+        "duration_ms": 0.072885
+      },
+      {
+        "name": "assess_evidence",
+        "type": "span",
+        "duration_ms": 0.02395
+      },
+      {
+        "name": "build_context",
+        "type": "span",
+        "duration_ms": 0.078945
+      },
+      {
+        "name": "generate",
+        "type": "span",
+        "duration_ms": 987.512561
+      },
+      {
+        "name": "model_call",
+        "type": "generation",
+        "duration_ms": 987.448449,
+        "usage_and_price_inputs": {
+          "model": "qwen-local",
+          "prompt_version": "baseline-v1",
+          "schema": "baseline_answer",
+          "prompt_bytes": 680,
+          "output_token_limit": 192,
+          "input_tokens": 168,
+          "output_tokens": 36,
+          "attempts": 1,
+          "billing": "local",
+          "price_date": "2026-12-14"
+        }
+      },
+      {
+        "name": "verify_citations",
+        "type": "guardrail",
+        "duration_ms": 0.063999
+      },
+      {
+        "name": "abstain",
+        "type": "span",
+        "duration_ms": 0.024282
+      }
+    ],
+    "local_usage": {
+      "status": "abstained",
+      "reason": "invalid_model_output",
+      "model": "qwen-local",
+      "routing": "fixed",
+      "route": "hybrid",
+      "prompt_version": "baseline-v1",
+      "retrieval_mode": "hybrid",
+      "rerank_status": "disabled",
+      "retrieved_chunks": 1,
+      "context_chunks": 1,
+      "prompt_bytes": 680,
+      "citation_count": 0,
+      "input_tokens": 168,
+      "output_tokens": 36,
+      "input_tokens_charged": 744,
+      "output_tokens_reserved": 192,
+      "model_calls": 1,
+      "retrieval_calls": 1,
+      "tool_calls": 0,
+      "steps": 10,
+      "evidence_sufficient": true
+    },
+    "local_api_cost": {
+      "currency": "USD",
+      "estimated_api_cost_usd": "0",
+      "known_subtotal_usd": "0",
+      "priced_calls": 1,
+      "unpriced_calls": 0,
+      "actual_api_charge_usd": null
+    },
+    "remote_generation_usage": {
+      "input": 168,
+      "output": 36,
+      "total": 204
+    },
+    "remote_generation_cost_usd": 0
+  },
+  "score_read_back": {
+    "posted": 1,
+    "verified": 1,
+    "missing_score": 0,
+    "missing_trace": 0,
+    "trace_unavailable": 0,
+    "score_id": "7fe3d1d6-21b7-5887-b98f-7d15ceb8c9fc",
+    "trace_id": "953ebc2ca6874f7eb281fa3096cbfedc",
+    "metric": "ragas.context_recall",
+    "value": 1.0,
+    "status": "ok"
+  },
+  "limits": [
+    "One synthetic case establishes connectivity and accounting only.",
+    "The workflow abstained. Context recall used the fitted excerpt.",
+    "The declared local price excludes machine and electricity use. Actual invoice charges were unavailable."
+  ]
+}

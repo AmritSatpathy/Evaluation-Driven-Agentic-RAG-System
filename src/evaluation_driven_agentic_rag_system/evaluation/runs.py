@@ -296,6 +296,7 @@ def _answer_row(
     )
     return {
         "id": case.id,
+        **(asdict(result.telemetry) if result.telemetry else {}),
         "category": case.category,
         "review_status": case.review_status,
         "expected": case.expected,

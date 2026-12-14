@@ -1,0 +1,78 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      - "127.0.0.1:${RAG_QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrant:/qdrant/storage
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - "exec 3<>/dev/tcp/127.0.0.1/6333; printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3; read -r status <&3; [[ $$status == *' 200 '* ]]"
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.40.22
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_NO_CLOUD: "true"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    ports:
+      - "127.0.0.1:${RAG_OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  api:
+    build: .
+    user: "${RAG_UID:-1000}:${RAG_GID:-1000}"
+    environment:
+      RAG_SERVE_DB: /data/corpus.sqlite
+      RAG_SERVE_EMBEDDINGS: /models/bge-small
+      RAG_QDRANT_URL: http://qdrant:6333
+      RAG_OLLAMA_URL: http://ollama:11434
+      RAG_SERVE_MODEL: ${RAG_SERVE_MODEL:-qwen2.5:0.5b}
+      RAG_SERVE_CONCURRENCY: ${RAG_SERVE_CONCURRENCY:-2}
+      RAG_SERVE_QUERY_TIMEOUT: ${RAG_SERVE_QUERY_TIMEOUT:-30}
+      RAG_SERVE_TRACE_LOG: /data/traces.jsonl
+      RAG_ADMIN_TOKEN: ${RAG_ADMIN_TOKEN:-}
+    ports:
+      - "127.0.0.1:${RAG_HTTP_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${RAG_SERVE_DATA_DIR:-./data/serve}
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RAG_SERVE_MODEL_DIR:-./data/bge-small}
+        target: /models/bge-small
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    stop_grace_period: 75s
+
+volumes:
+  qdrant:
+  ollama:
